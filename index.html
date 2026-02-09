@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Test Environment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            width: 100%;
+            padding: 1rem 2rem 3rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #c4b5fd;
+        }
+
+        /* Clock */
+        #clock {
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            color: #60a5fa;
+        }
+
+        #date {
+            text-align: center;
+            color: #9ca3af;
+            margin-top: 0.5rem;
+        }
+
+        /* Color Picker */
+        .color-area {
+            width: 100%;
+            height: 120px;
+            border-radius: 10px;
+            background: #a78bfa;
+            transition: background 0.3s;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .color-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .color-controls input[type="range"] {
+            flex: 1;
+            accent-color: #a78bfa;
+        }
+
+        .color-label {
+            width: 16px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        /* Counter */
+        .counter-display {
+            text-align: center;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #34d399;
+            margin: 0.5rem 0;
+        }
+
+        .counter-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+
+        .counter-buttons button {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .counter-buttons button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-dec { background: #ef4444; color: white; }
+        .btn-reset { background: #6b7280; color: white; }
+        .btn-inc { background: #10b981; color: white; }
+
+        /* Notes */
+        #notepad {
+            width: 100%;
+            height: 130px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: #e0e0e0;
+            padding: 0.75rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+
+        #notepad::placeholder { color: #6b7280; }
+
+        .note-status {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        /* Todo */
+        .todo-input-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .todo-input-row input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(0, 0, 0, 0.3);
+            color: #e0e0e0;
+            font-size: 0.95rem;
+        }
+
+        .todo-input-row button {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            background: #8b5cf6;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .todo-list {
+            list-style: none;
+            max-height: 160px;
+            overflow-y: auto;
+        }
+
+        .todo-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .todo-list li.done span {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .todo-list li input[type="checkbox"] {
+            accent-color: #8b5cf6;
+        }
+
+        .todo-list li button {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1rem;
+            opacity: 0.6;
+        }
+
+        .todo-list li button:hover { opacity: 1; }
+
+        /* Dice */
+        .dice-display {
+            text-align: center;
+            font-size: 5rem;
+            margin: 0.5rem 0;
+            min-height: 80px;
+            line-height: 1;
+        }
+
+        .dice-btn {
+            display: block;
+            margin: 0 auto;
+            padding: 0.6rem 2rem;
+            border-radius: 8px;
+            border: none;
+            background: #f59e0b;
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .dice-btn:active { transform: scale(0.95); }
+
+        footer {
+            padding: 2rem;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        footer a { color: #a78bfa; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Claude Code Test Environment</h1>
+        <p>An interactive dashboard &mdash; built and deployed by Claude Code</p>
+    </header>
+
+    <div class="container">
+        <!-- Live Clock -->
+        <div class="card">
+            <h2>Live Clock</h2>
+            <div id="clock">00:00:00</div>
+            <div id="date"></div>
+        </div>
+
+        <!-- Counter -->
+        <div class="card">
+            <h2>Counter</h2>
+            <div class="counter-display" id="counter">0</div>
+            <div class="counter-buttons">
+                <button class="btn-dec" onclick="changeCounter(-1)">-</button>
+                <button class="btn-reset" onclick="resetCounter()">Reset</button>
+                <button class="btn-inc" onclick="changeCounter(1)">+</button>
+            </div>
+        </div>
+
+        <!-- Color Picker -->
+        <div class="card">
+            <h2>Color Mixer</h2>
+            <div class="color-area" id="colorArea">#A78BFA</div>
+            <div class="color-controls">
+                <span class="color-label" style="color:#f87171">R</span>
+                <input type="range" id="rSlider" min="0" max="255" value="167" oninput="updateColor()">
+            </div>
+            <div class="color-controls">
+                <span class="color-label" style="color:#4ade80">G</span>
+                <input type="range" id="gSlider" min="0" max="255" value="139" oninput="updateColor()">
+            </div>
+            <div class="color-controls">
+                <span class="color-label" style="color:#60a5fa">B</span>
+                <input type="range" id="bSlider" min="0" max="255" value="250" oninput="updateColor()">
+            </div>
+        </div>
+
+        <!-- Dice Roller -->
+        <div class="card">
+            <h2>Dice Roller</h2>
+            <div class="dice-display" id="dice">&#127922;</div>
+            <button class="dice-btn" onclick="rollDice()">Roll!</button>
+        </div>
+
+        <!-- Quick Notes -->
+        <div class="card">
+            <h2>Quick Notes</h2>
+            <textarea id="notepad" placeholder="Type your notes here... They persist in your browser."></textarea>
+            <div class="note-status" id="noteStatus">Notes auto-save to localStorage</div>
+        </div>
+
+        <!-- Todo List -->
+        <div class="card">
+            <h2>Todo List</h2>
+            <div class="todo-input-row">
+                <input type="text" id="todoInput" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTodo()">
+                <button onclick="addTodo()">Add</button>
+            </div>
+            <ul class="todo-list" id="todoList"></ul>
+        </div>
+    </div>
+
+    <footer>
+        Built with Claude Code &mdash; <a href="https://github.com/basavarajolekar/ClaudeCodeTestEnv">View on GitHub</a>
+    </footer>
+
+    <script>
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString();
+            document.getElementById('date').textContent = now.toLocaleDateString(undefined, {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Counter
+        let count = parseInt(localStorage.getItem('counter') || '0');
+        document.getElementById('counter').textContent = count;
+
+        function changeCounter(delta) {
+            count += delta;
+            document.getElementById('counter').textContent = count;
+            localStorage.setItem('counter', count);
+        }
+
+        function resetCounter() {
+            count = 0;
+            document.getElementById('counter').textContent = count;
+            localStorage.setItem('counter', count);
+        }
+
+        // Color Mixer
+        function updateColor() {
+            const r = document.getElementById('rSlider').value;
+            const g = document.getElementById('gSlider').value;
+            const b = document.getElementById('bSlider').value;
+            const hex = '#' + [r, g, b].map(v => parseInt(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+            const area = document.getElementById('colorArea');
+            area.style.background = `rgb(${r},${g},${b})`;
+            area.textContent = hex;
+            // contrast text color
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            area.style.color = lum > 0.5 ? '#1f2937' : '#f9fafb';
+        }
+
+        // Dice
+        const diceFaces = ['\u2680', '\u2681', '\u2682', '\u2683', '\u2684', '\u2685'];
+        function rollDice() {
+            const el = document.getElementById('dice');
+            el.style.transition = 'none';
+            let rolls = 0;
+            const interval = setInterval(() => {
+                el.textContent = diceFaces[Math.floor(Math.random() * 6)];
+                rolls++;
+                if (rolls > 10) clearInterval(interval);
+            }, 80);
+        }
+
+        // Notes
+        const notepad = document.getElementById('notepad');
+        notepad.value = localStorage.getItem('notes') || '';
+        notepad.addEventListener('input', () => {
+            localStorage.setItem('notes', notepad.value);
+            document.getElementById('noteStatus').textContent = 'Saved!';
+            setTimeout(() => {
+                document.getElementById('noteStatus').textContent = 'Notes auto-save to localStorage';
+            }, 1500);
+        });
+
+        // Todo List
+        let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+        function renderTodos() {
+            const list = document.getElementById('todoList');
+            list.innerHTML = '';
+            todos.forEach((t, i) => {
+                const li = document.createElement('li');
+                if (t.done) li.classList.add('done');
+                li.innerHTML = `
+                    <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${i})">
+                    <span>${escapeHtml(t.text)}</span>
+                    <button onclick="removeTodo(${i})">&times;</button>
+                `;
+                list.appendChild(li);
+            });
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if (!text) return;
+            todos.push({ text, done: false });
+            input.value = '';
+            renderTodos();
+        }
+
+        function toggleTodo(i) {
+            todos[i].done = !todos[i].done;
+            renderTodos();
+        }
+
+        function removeTodo(i) {
+            todos.splice(i, 1);
+            renderTodos();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        renderTodos();
+    </script>
+</body>
+</html>
